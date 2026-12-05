@@ -10,7 +10,9 @@
 //
 // This program writes the line to /output/entry.txt (or
 // $MAKEFUN_OUTPUT_DIR/entry.txt), byte for byte as the judge will read it,
-// and refuses loudly if the text ever stops being one line within 140 chars.
+// and refuses loudly if the text ever stops being one single line within
+// 140 chars — a stray newline would break the "one line" contract even
+// inside the character cap, so the gate checks for that explicitly.
 //
 // Run locally with:  mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
@@ -21,6 +23,10 @@ const LINE = 'Good news: our database latency just hit zero milliseconds!';
 
 if (LINE.length < 1 || LINE.length > 140 || LINE.trim().length === 0) {
   console.error(`entry refusal: line is ${LINE.length} characters, outside the gate's 1..140 cap`);
+  process.exit(1);
+}
+if (/[\r\n]/.test(LINE)) {
+  console.error('entry refusal: the line must be a single line, no line breaks allowed');
   process.exit(1);
 }
 
